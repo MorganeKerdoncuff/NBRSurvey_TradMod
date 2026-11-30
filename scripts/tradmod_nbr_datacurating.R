@@ -589,3 +589,27 @@ test <- arthro_full |>
 #hist(arthro_full$Chrysomelidae) # Only four loners -> not to be taken in account
 #hist(arthro_full$Dascillidae) # Only one loner -> not to be taken in account
 #hist(arthro_full$Erotylidae) # Only one loner -> not to be taken in account
+
+#
+## Numeric var - Check min/max, distribution and potential outliers
+
+# Check min/max
+test <- arthro_full |>  
+  summarise(
+    tibble(
+      across(
+        where(is.numeric),
+        ~min(.x, na.rm = TRUE),
+        .names = "min_{.col}"
+      ),
+      across(
+        where(is.numeric),
+        ~max(.x, na.rm = TRUE),
+        .names = "max_{.col}")
+    )
+  ) |>  
+  transpose() # no obvious outliers, some loners
+
+# Tot Beetle
+#arthro_full[is.na(arthro_full$Beetle),] # 9 NAs -> pitfall traps crushed in OC5 (5), OC4 (1), IC5 (1) or water overloaded in US2 (2)
+#hist(arthro_full$Beetle) # Poisson distribution, skewed.
