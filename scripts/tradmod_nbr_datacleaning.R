@@ -15,13 +15,13 @@
 
 #### PACKAGES ####
 
-# library(osfr) # Retrieve raw data from OSF
+library(osfr) # Retrieve raw data from OSF
 library(tidyverse) # R language
 library(janitor) # Data cleaning
-# library(plyr) # Anonymisation (round_any for geographical location)
 library(readxl) # Read xl files
 library(lubridate) # Standard date
 library(purrr) # Merge tables
+library(terra) # geo coordinates
 
 #### RAW DATA ####
 
@@ -31,10 +31,10 @@ dung_raw <- read_excel(path = "data/rawdata/NBR_RawAll.xlsx", sheet="Poo", na="N
 #### CLEAN DATA OSF UPLOAD ####
 
 ## Access to OSF project
-# nbr_project <- osf_retrieve_node("https://osf.io/5gh3c")
-# nbr_project
-# ## Define target directory for uploading clean data
-# target_dir <- osf_ls_files(nbr_project, path = "tradmod_nbr_data", pattern = "cleandata")
+nbr_project <- osf_retrieve_node("https://osf.io/5gh3c")
+nbr_project
+## Define target directory for uploading clean data
+target_dir <- osf_ls_files(nbr_project, path = "tradmod_nbr_data", pattern = "cleandata")
 
 #### SITE DESCRIPTION ####
 
@@ -99,9 +99,35 @@ site_description <- left_join(
 ## Duplicate check for siteID and geolocation
 # get_dupes(site_description, siteID, latitude25832, longitude25832) #validated
 
-# Anonymisation
+# Geographical coordinates
 
-## Round geographical coordinates
+## Conversion to WGS84
+### selection coordinates
+wsg84 <- subset(site_description, select = c(latitude25832, longitude25832))
+names(wsg84) <- gsub("latitude25832", "x", names(wsg84))
+names(wsg84) <- gsub("longitude25832", "y", names(wsg84))
+### terra requires matrix format
+wsg84 <- as.matrix(wsg84)
+wsg84 <- wsg84 |> 
+  project("epsg:25832", "epsg:4326")
+
+## Round to 2 digits to preserve farmer anonymity
+wsg84 <- as.data.frame(wsg84)
+wsg84 <- wsg84 |> 
+  round(digits = 2)
+
+## Merge with base dataset
+site_description <- cbind(site_description, wsg84)
+names(site_description) <- gsub("V1", "latitude4326", names(site_description))
+names(site_description) <- gsub("V2", "longitude4326", names(site_description))
+
+## Remove coordinates EPSG:25832
+site_description <- subset(site_description, select = -c(latitude25832, longitude25832))
+
+## Column rearrange
+site_description <- site_description |> 
+  relocate(latitude4326, .after = municipality) |> 
+  relocate(longitude4326, .after = latitude4326)
 
 # Character variables - desirable categories, NAs, misprints
 
@@ -151,7 +177,7 @@ site_description <- site_description |>
 # Clean data export
 write_csv(site_description, "data/cleandata/tradmod_nbr_sitedescription_clean.csv")
 write_csv(site_description, "data/repodata/tradmod_nbr_sitedescription.csv")
-# osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_sitedescription_clean.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_sitedescription_clean.csv")
 
 #### 20x20 SAMPLING AREA ####
 
@@ -238,7 +264,7 @@ sampling_area <- filter(sampling_area, siteID != "uc1")
 # Clean data export
 write_csv(sampling_area, "data/cleandata/tradmod_nbr_samplingarea_clean.csv")
 write_csv(sampling_area, "data/repodata/tradmod_nbr_samplingarea.csv")
-# osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_samplingarea_clean.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_samplingarea_clean.csv")
 
 #### NON-DESTRUCTIVE SUBPLOTS - GROUND COVER ####
 
@@ -344,7 +370,7 @@ ground_cover <- ground_cover |>
 ## Clean data export
 write_csv(ground_cover, "data/cleandata/tradmod_nbr_groundcover_clean.csv")
 write_csv(ground_cover, "data/repodata/tradmod_nbr_groundcover.csv")
-# osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_groundcover_clean.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_groundcover_clean.csv")
 
 
 #### DESTRUCTIVE SUBPLOTS - SOIL PENETRATION TESTS ####
@@ -401,7 +427,7 @@ soil_pene <- subset(
 soil_pene <- soil_pene |> 
   relocate(plotID, .after = siteID) |> 
   relocate(recordID, .after = subplotID) |> 
-  relocate(stickLengthCm, .after = recordID)
+  relocate(rodLengthCm, .after = recordID)
 
 # Variable format
 
@@ -417,7 +443,7 @@ soil_pene <- soil_pene %>%
 # Clean data export
 write_csv(soil_pene, "data/cleandata/tradmod_nbr_soilpene_clean.csv")
 write_csv(soil_pene, "data/repodata/tradmod_nbr_soilpene.csv")
-# osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_soilpene_clean.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_soilpene_clean.csv")
 
 #### DESTRUCTIVE SUBPLOTS - BULK DENSITY & GRAVIMETRIC WATER CONTENT ####
 
@@ -549,7 +575,7 @@ soil_bulk <- filter(soil_bulk, weightSatG > 0)
 
 write_csv(soil_bulk, "data/cleandata/tradmod_nbr_soilbulk_clean.csv")
 write_csv(soil_pene, "data/repodata/tradmod_nbr_soilbulk.csv")
-# osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_soilbulk.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_soilbulk_clean.csv")
 
 #### DESTRUCTIVE SUBPLOTS - SOIL CHEMISTRY ####
 
@@ -784,6 +810,7 @@ soil_chem <- soil_chem %>%
 ## Export clean data in new excel file
 write_csv(soil_chem, "data/cleandata/tradmod_nbr_soilchemistry_clean.csv")
 write_csv(soil_chem, "data/repodata/tradmod_nbr_soilchemistry.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_soilchemistry_clean.csv")
 
 
 #### DESTRUCTIVE SUBPLOTS - SOIL MESOFAUNA ####
@@ -882,6 +909,7 @@ soil_meso <- soil_meso %>%
 ## Clean data export
 write_csv(soil_meso, "data/cleandata/tradmod_nbr_soilmesofauna_clean.csv")
 write_csv(soil_meso, "data/repodata/tradmod_nbr_soilmesofauna.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_soilmesofauna_clean.csv")
 
 
 #### DESTRUCTIVE SUBPLOTS - ABOVEGROUND BIOMASS ####
@@ -952,6 +980,10 @@ agb_clean <- agb_clean |>
   relocate(plotID, .before = subplotID) |> 
   relocate(siteID, .before = plotID) |> 
   relocate(biomassDryWeightG, .after = functionalType)
+
+## Missing site check
+length(table(agb_clean$siteID)) # 27 sites
+table(agb_clean$siteID)
 
 ## Duplicate check
 #get_dupes(agb_clean) #validated
@@ -1024,6 +1056,7 @@ agb_clean <- agb_clean |>
 # Export clean data in new excel file
 write_csv(agb_clean, "data/cleandata/tradmod_nbr_abovegroundbiomass_clean.csv")
 write_csv(agb_clean, "data/repodata/tradmod_nbr_abovegroundbiomass.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_abovegroundbiomass_clean.csv")
 
 
 #### NON-DESTRUCTIVE SUBPLOTS - PLANT COMMUNITY ####
@@ -1085,16 +1118,23 @@ plant_com <- plant_com_raw |>
   mutate(`OS2-P1-N5` = as.numeric(`OS2-P1-N5`)) |> 
   mutate(`OS2-P2-N4` = as.numeric(`OS2-P2-N4`))
 
-## Remove empty rows
-plant_com <- plant_com[rowSums(is.na(plant_com)) != ncol(plant_com), ]
-
 ## Large community table - should be transformed in long table
 plant_com <- plant_com |> 
   pivot_longer(cols = c(-speciesName), names_to = "subplotID", values_to = "percentCover") |> 
   mutate(siteID = substr(subplotID, 1, 3)) |> 
   mutate(plotID = substr(subplotID, 1, 6)) |>
   # drop empty columns
-  drop_na()
+  drop_na(percentCover)
+
+## Lower case character strings
+plant_com <- plant_com |> 
+  mutate_if(is.character, tolower)
+
+## Missing site check
+length(table(plant_com$siteID)) # 45 sites
+table(plant_com$siteID) # uc1 to be removed
+plant_com <- plant_com |> 
+  filter(siteID != "uc1")
 
 ## Duplicate check
 get_dupes(plant_com) # 6 duplicates
@@ -1106,10 +1146,6 @@ plant_com <- plant_com |>
   relocate(plotID, .before = subplotID) |> 
   relocate(siteID, .before = plotID) |> 
   relocate(speciesName, .after = subplotID)
-
-## Lower case character strings
-plant_com <- plant_com |> 
-  mutate_if(is.character, tolower)
 
 ## Latin name check
 unique(arrange(plant_com, speciesName)$speciesName) # several name repetitions + some non-identified species
@@ -1150,15 +1186,18 @@ plant_com <- plant_com |>
 # Export clean data in new excel file
 write_csv(plant_com, "data/cleandata/tradmod_nbr_plantcommunity_clean.csv")
 write_csv(plant_com, "data/repodata/tradmod_nbr_plantcommunity.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_plantcommunity_clean.csv")
 
 
-#### NON-DESTRUCTIVE SUBPLOTS - DUNG-ASSOCIATED BEETLE COMMUNITY ####
+#### DESTRUCTIVE SUBPLOTS - DUNG-ASSOCIATED BEETLE COMMUNITY ####
 
 # Raw datasets
 # Beetle community main dataset, at family level
-beetle_com_raw <- read_excel(path = "data/rawdata/NBR_RawArthro.xlsx", na="NA")
+beetle_com_raw <- read_excel(path = "data/rawdata/tradmod_nbr_rawarthrocommunity.xlsx", na="NA")
 # Beetle community complementary dataset, at family level
-beetle_com_sup <- read_excel(path = "data/rawdata/NBR_RawArthroSup.xlsx", na="NA")
+beetle_com_sup <- read_excel(path = "data/rawdata/tradmod_nbr_rawarthrocommunitysup.xlsx", na="NA")
+# Beetle community oygarden dataset, at family level
+# beetle_com_oy <- read_excel(path = "data/rawdata/tradmod_nbr_rawarthrocommunityoy.xlsx", na="NA")
 
 # Desired variables beetle dataset
 ## siteID - Field identification code for data collection
@@ -1167,19 +1206,22 @@ beetle_com_sup <- read_excel(path = "data/rawdata/NBR_RawArthroSup.xlsx", na="NA
 ## samplingStart - First day of the sampling period
 ## samplingEnd - Last day of the sampling period
 ## familyName - Beetle family latin name
-## trapCount - Number of beetles counted in each dung-baited pitfall trap
+## indCount - Number of beetles counted in each dung-baited pitfall trap
 
 # Consistency and reproducibility
 
 ## Check variable types
 # str(beetle_com_raw) # validated
 # str(beetle_com_sup) # validated
+# str(beetle_com_oy) # validated
 
 ## R-friendly with janitor package
 beetle_com_raw <- beetle_com_raw |>  
   clean_names("lower_camel")
 beetle_com_sup <- beetle_com_sup |>  
   clean_names("lower_camel")
+# beetle_com_oy <- beetle_com_oy |>  
+#   clean_names("lower_camel")
 
 ## Variable names
 names(beetle_com_raw) <- gsub("site", "siteID", names(beetle_com_raw))
@@ -1193,6 +1235,9 @@ names(beetle_com_sup) <- gsub("pitfallId", "subplotID", names(beetle_com_sup))
 names(beetle_com_sup) <- gsub("curculinoideae", "curculionidae", names(beetle_com_sup)) #rename families
 names(beetle_com_sup) <- gsub("chysomelidae", "chrysomelidae", names(beetle_com_sup)) #rename families
 names(beetle_com_sup) <- gsub("other", "nonIdentifiedColeoptera", names(beetle_com_sup)) #rename families
+# names(beetle_com_oy) <- gsub("scarabidae", "scarabaeidae", names(beetle_com_oy)) #rename families
+# names(beetle_com_oy) <- gsub("nonId", "nonIdentifiedColeoptera", names(beetle_com_oy)) #rename families
+# names(beetle_com_oy) <- gsub("comments", "commentsSampling", names(beetle_com_oy)) #rename families
 
 # Dataset
 
@@ -1204,6 +1249,8 @@ beetle_com <- subset(
   beetle_com, select = -c(
     # anonymous
     whoIdentified,
+    # redundant with other columns
+    beetle,
     # other arthropods
     spider,
     diptera,
@@ -1269,101 +1316,58 @@ beetle_com <- beetle_com |>
     )
   )) 
   
-table(beetle_com$samplingPeriod) # missing values
-table(beetle_com$samplingStart) # missing values
+# table(beetle_com$samplingPeriod)
+# table(beetle_com$samplingStart)
 
+## Removal sampling period variable
+beetle_com <- subset(beetle_com, select = -c(samplingPeriod))
 
-## Summary sampling area - Check table size, list of variables, variable types (num/chr)
+## Lower case character variables
+beetle_com <- beetle_com %>%
+  mutate_if(is.character, tolower)
 
-#str(arthro_raw) # all good except from period of sampling which has messy format - also missing plotID
-arthro_raw$PlotID <- substr(arthro_raw$SampleID, 1, 6) #arrange plot ID to match other files
+## New plotID variable
+beetle_com <- beetle_com |> 
+  mutate(plotID = substr(subplotID, 1, 6))
 
-#
-## Data cleaning - New R object + removal variables redundant with other dataset
+## Missing site check
+length(table(beetle_com$siteID)) #39 sites, missing 6
+table(beetle_com$siteID) # missing sites are OV1 (different sampling design), US3, US4, UG1, UG2 (failed trapping due to overflown traps) and uc1 (not counted)
+# table(beetle_com$plotID) # 4 samples per plot - validated
 
-arthro_full <- subset(arthro_raw, select = -c(Year, Habitat, Livestock, Storage))
+## Missing trap check
+missing <- beetle_com |> 
+  mutate(beetle = rowSums(across(where(is.numeric)), na.rm = TRUE)) |> 
+  filter(beetle == 0) # 9 NAs -> pitfall traps crushed in OC5 (5), OC4 (1), IC5 (1), and water overloaded in US2 (2)
 
-#
-## Char var - Check if all sites/samples are present, categories, doubletons, NAs, misprints...
+## Duplicate check
+# get_dupes(beetle_com) #validated
 
-# Site ID
-length(table(arthro_full$SiteID)) #39 sites, missing 6
-table(arthro_full$SiteID) # 12 samples per site - sites missing are OV1, US3, US4, UG1, UG2, UC1
+## Large community table - should be transformed in long table
+beetle_com <- beetle_com |> 
+  pivot_longer(cols = !c(siteID, plotID, subplotID, samplingStart, samplingEnd, commentsSampling), names_to = "familyName", values_to = "indCount") |> 
+  drop_na(indCount)
 
-# Plot ID
-#table(arthro_full$PlotID) # 4 samples per plot - validated
-
-# Bulk density core ID
-#arthro_full[duplicated(arthro_full$SampleID),] # Unique ID for core - validated
-
-#
-## Numeric var - Check min/max, distribution and potential outliers
-
-# Check min/max
-test <- arthro_full |>  
-  summarise(
-    tibble(
-      across(
-        where(is.numeric),
-        ~min(.x, na.rm = TRUE),
-        .names = "min_{.col}"
-      ),
-      across(
-        where(is.numeric),
-        ~max(.x, na.rm = TRUE),
-        .names = "max_{.col}")
-    )
-  ) |>  
-  transpose() # no obvious outliers, some loners
-
-# Tot Beetle
-#arthro_full[is.na(arthro_full$Beetle),] # 9 NAs -> pitfall traps crushed in OC5 (5), OC4 (1), IC5 (1) or water overloaded in US2 (2)
-#hist(arthro_full$Beetle) # Poisson distribution, skewed.
-
-#
-## Table formatting for vegan
-
-# Replace NAs by zeros
-arthro_full <-  mutate_if(is.numeric, ~replace(., is.na(.), 0))
-
-# Long table beetle only
-beetle_full <- subset(arthro_full, select = c(SiteID, SampleID, Staphylinidae, Carabidae, Hydrophilidae, Scarabaeidae, Ptiliidae, Curculionidae, Elateridae, Rhizophagidae, Leiodidae, Silphidae, Histeridae, Geotrupidae, Chrysomelidae, Dascillidae, Other, Erotylidae))
-beetle_full <- beetle_full |> 
-  pivot_longer(
-    cols = c(Staphylinidae, Carabidae, Hydrophilidae, Scarabaeidae, Ptiliidae, Curculionidae, Elateridae, Rhizophagidae, Leiodidae, Silphidae, Histeridae, Geotrupidae, Chrysomelidae, Dascillidae, Other, Erotylidae),
-    names_to = "BeetleFamilies", 
-    values_to = "BeetleFam_abundance") |> 
-  mutate(PlotID = substr(SampleID, 1, 6)) |>
-  mutate(SiteID = substr(SampleID, 1, 3)) |> 
-  mutate_if(is.numeric, ~replace(., is.na(.), 0)) # replace NAs by zeros
-
-
-# Long table all arthropods
-arthro_full <- arthro_full |> 
-  pivot_longer(
-    cols = c(Staphylinidae, Carabidae, Hydrophilidae, Scarabaeidae, Ptiliidae, Curculionidae, Elateridae, Rhizophagidae, Leiodidae, Silphidae, Histeridae, Geotrupidae, Chrysomelidae, Dascillidae, Other, Erotylidae),
-    names_to = "BeetleFamilies", 
-    values_to = "BeetleFam_abundance") |> 
-  pivot_longer(
-    cols = c(Beetle, Spider, Diptera, Hemiptera, Opilion, Worm, Slug, Snail, Cloporte, Millipoda, Orthoptera, Hymenoptera),
-    names_to = "Orders", 
-    values_to = "Order_abundance") |>
-  mutate(PlotID = substr(SampleID, 1, 6)) |>
-  mutate(SiteID = substr(SampleID, 1, 3)) |> 
-  mutate_if(is.numeric, ~replace(., is.na(.), 0))
+## Column rearrange
+beetle_com <- beetle_com |> 
+  relocate(plotID, .before = subplotID) |> 
+  relocate(samplingStart, .after = subplotID) |> 
+  relocate(samplingEnd, .after = samplingStart) |> 
+  relocate(commentsSampling, .after = last_col())
 
 # Export clean data in new excel file
-write_csv(beetle_full, "data/cleandata/NBR_FullBeetleComm.csv")
-write_csv(arthro_full, "data/cleandata/NBR_FullArtComm.csv")
+write_csv(beetle_com, "data/cleandata/tradmod_nbr_beetlecommunity_clean.csv")
+write_csv(beetle_com, "data/repodata/tradmod_nbr_beetlecommunity.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_beetlecommunity_clean.csv")
 
 
 #### NON-DESTRUCTIVE SUBPLOTS - OTHER ARTHROPOD COMMUNITY ####
 
 # Raw datasets
 # Other arthropod community main dataset, at order level
-arthro_com_raw <- read_excel(path = "data/rawdata/NBR_RawArthro.xlsx", na="NA")
+# arthro_com_raw <- read_excel(path = "data/rawdata/NBR_RawArthro.xlsx", na="NA")
 # Other arthropod community complementary dataset, at order level 
-arthro_com_sup <- read_excel(path = "data/rawdata/NBR_RawArthroSup.xlsx", na="NA")
+# arthro_com_sup <- read_excel(path = "data/rawdata/NBR_RawArthroSup.xlsx", na="NA")
 
 # Desired variables
 ## siteID - Field identification code for data collection
