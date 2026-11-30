@@ -104,6 +104,8 @@ We measured biomass weight after drying at 65°C for 48H.
 // Methods for processing the data:
 <If data other than raw data are provided, describe how the submitted data were processed from the raw or collected/generated data. The documentation of methods used for data processing should include (if applicable): details that may influence reuse or replication efforts; data cleaning and analysis syntax; code or algorithms, with commenting to explain steps taken, to reproduce all reported findings; de-identification procedures for sensitive human subjects or endangered species data. If applicable, code, algorithm or command files used to create derived data should be included in the dataset and referred to in this section.>
 
+The R script used for data cleaning is available on GitHub: https://github.com/MorganeKerdoncuff/NBRSurvey_TradMod/blob/master/scripts/tradmod_nbr_datacleaning.R
+
 ///General cleaning procedure.
 When applicable, special Norwegian characters were replaced by standard latin characters directly in Excel.
 In R, we anonymised data by excluding names, addresses, farm national identification code, as well as any personal text element, and by rounding geographical coordinates up to the nearest hundredth degree.
@@ -139,13 +141,21 @@ When applicable, we replaced the numerical factor of categorical variables by th
 The dataset "tradmod_nbr_soilmesofauna.csv" resulted from the merging of a dataset containing mesofauna count values and a dataset containing core height.
 We calculated core volume from the corrected measurement of soil core height after sampling.
 
-The dataset "tradmod_nbr_abovegroundbiomass.csv" contains many missing values because biomass sorting was not performed on all samples due to a lack of time. 
+The dataset "tradmod_nbr_abovegroundbiomass.csv" is incomplete for several sites because biomass sorting was not performed on all samples due to a lack of time. 
 We calculated aboveground biomass dry weight by substracting standard bag weights, which could result in negative values when biomass weight was very light.
 
 In "tradmod_nbr_plantcommunity.csv", we found three missing values of plant cover: Rhytidiadelphus squarrosus and Hypnum cupressiforme in os2-p1-n5, and Festuca rubra in os2-p2-n4.
+We could estimate them a posteriori by comparing the sum of individual species percent covers from "tradmod_nbr_plantcommunity.csv" with the total percent cover of bryophytes and vascular plants from "tradmod_nbr_groundcover.csv".
+For os2-p1-n5, total bryophyte cover accounted for 50%, including 2% of Polytrichum commune cover.
+We therefore attributed 0.1% to Hypnum cupressiforme, which was only recorded once in the whole site, and 48% to Rhytidiadelphus squarrosus.
+For os2-p2-n4, total vascular plant cover accounted for 92%, against 92.18% as the sum of individual vascular species cover.
+We therefore accounted for a cover overlap and attributed 1% to Festuca rubra.
 
-
-The R script used for data cleaning is available on GitHub: https://github.com/MorganeKerdoncuff/NBRSurvey_TradMod/blob/master/scripts/tradmod_nbr_datacleaning.R
+The dataset tradmod_nbr_beetlecommunity.csv is incomplete for several sites due trapping-related issues.
+In us3, us4, ug1, and ug2, sampling completely failed because of high rainfall intensity which led the traps to overflow.
+In oc5, oc4, and ic5, some traps were crushed by the cattle.
+In us2, some traps were lost due to water overflowing.
+Finally, ov1 was not accounted for because we performed a different sampling design for another beetle community study (see DOI: 10.1007/s10531-023-02684-x).
 
 <Remove sections below that are not applicable.>
 
@@ -194,6 +204,9 @@ Dry weight data of vegetation aboveground biomass collected in 0.5 m x 0.5 m qua
 
 ///tradmod_nbr_plantcommunity.csv
 Plant species percent cover data recorded in 1 m^2^ non-destructive subplots.
+
+///tradmod_nbr_beetlecommunity.csv
+Beetle family count data collected from dung-baited pitfall traps in each destructive subplot.
 
 // Relationship between files, if important: 
 All files can be analysed separately, but we recommend to always refer to tradmod_nbr_sitedescription.csv.
@@ -803,6 +816,45 @@ Description: Estimated percent cover of plant species in a 1 m^2^ subplot.
 Variable type: quantitative.
 Unit: percent.
 Decimal separator: "."
+
+// Missing data codes: 
+"NA"
+
+-------------------------------------------------------------
+DATA-SPECIFIC INFORMATION FOR: tradmod_nbr_beetlecommunity.csv
+-------------------------------------------------------------
+
+// Variable/Column List: 
+
+///siteID
+Description: Site identification code.
+Variable type: qualitative.
+
+///plotID
+Description: Plot identification code.
+Variable type: qualitative.
+
+///subplotID
+Description: Subplot identification code.
+Variable type: qualitative.
+
+///samplingStart
+Description: Starting date of the sampling period.
+Variable type: qualitative.
+
+///samplingEnd
+Description: Ending date of the sampling period.
+Variable type: qualitative.
+
+///familyName
+Description: Latin name of beetle families.
+Variable type: qualitative.
+
+///indCount
+Description: Number of individual beetles counted in each dung-baited pitfall trap. 
+Variable type: quantitative.
+Unit: none.
+Decimal separator: NA
 
 // Missing data codes: 
 "NA"
