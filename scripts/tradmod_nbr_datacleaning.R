@@ -441,9 +441,9 @@ soil_pene <- soil_pene %>%
   mutate_if(is.character, tolower)
 
 # Clean data export
-write_csv(soil_pene, "data/cleandata/tradmod_nbr_soilpene_clean.csv")
-write_csv(soil_pene, "data/repodata/tradmod_nbr_soilpene.csv")
-osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_soilpene_clean.csv")
+write_csv(soil_pene, "data/cleandata/tradmod_nbr_soilpenetration_clean.csv")
+write_csv(soil_pene, "data/repodata/tradmod_nbr_soilpenetration.csv")
+osf_upload(target_dir, path = "data/cleandata/tradmod_nbr_soilpenetration_clean.csv")
 
 #### DESTRUCTIVE SUBPLOTS - BULK DENSITY & GRAVIMETRIC WATER CONTENT ####
 
