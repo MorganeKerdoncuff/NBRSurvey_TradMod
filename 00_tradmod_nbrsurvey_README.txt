@@ -101,6 +101,16 @@ Samples were stored in plastic bags at -20°C before processing.
 Aboveground biomass was sorted into woody, monocotyledons, forbs, bryophytes, lycophytes, and litter, and stored in paper bags. 
 We measured biomass weight after drying at 65°C for 48H.
 
+(5) We collected dung-associated beetles using one dung-baited pitfall trap per destructive subplot.
+Pitfall traps were separated by 1 m from each other in the same plot, and by at least 7 m from other plots.
+The trapping design was clumped to account for the short sampling period and to be reproducible on the smallest study sites.
+Even though clumped trapping design can lead to the underestimation of rare species, the sampling should not be affected by spatial autocorrelation (see Baker, S.C., Barmuta, L.A., 2006. Evaluating spatial autocorrelation and depletion in pitfall-trap studies of environmental gradients.483
+Journal of Insect Conservation 10, 269–276. doi:10.1007/s10841-006-0016-8).
+Traps were made of white plastic cups of 1 L (diam. 10.5 cm, height 11.5 cm) filled to 1/4 with salted water, with a drop of neutral detergent to break water surface tension. 
+The cups were covered with a square metal grid of 2 cm x 2 cm mesh size pegged into the ground, on which we put a ball of about fist size of previously-frozen cattle dung.
+The dung ball was placed at the centre of the grid, at least 3 cm from the edge of the cup to provide enough space for beetles to fall in.
+Beetles were stored in 70% ethanol and identified to the family level using the identification key from the collection Beetles of Britain and Ireland by A. G. Duff and U. Schmidt (Duff, A., Schmidt, U., 2012. Beetles of Britain and Ireland: Volume 1: Sphaeriusidae to Silphidae. A.G. Duff, West Runton, Norfolk.).
+
 // Methods for processing the data:
 <If data other than raw data are provided, describe how the submitted data were processed from the raw or collected/generated data. The documentation of methods used for data processing should include (if applicable): details that may influence reuse or replication efforts; data cleaning and analysis syntax; code or algorithms, with commenting to explain steps taken, to reproduce all reported findings; de-identification procedures for sensitive human subjects or endangered species data. If applicable, code, algorithm or command files used to create derived data should be included in the dataset and referred to in this section.>
 
