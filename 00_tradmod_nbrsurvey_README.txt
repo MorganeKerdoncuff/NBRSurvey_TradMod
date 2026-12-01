@@ -119,8 +119,8 @@ The R script used for data cleaning is available on GitHub: https://github.com/M
 ///General cleaning procedure.
 When applicable, special Norwegian characters were replaced by standard latin characters directly in Excel.
 In R, we anonymised data by excluding names, addresses, farm national identification code, as well as any personal text element, and by rounding geographical coordinates up to the nearest hundredth degree.
-We used the *janitor* package to standardise variable names and character strings and to identify duplicate.
-We used the *lubridate* package to standardise date.
+We used the *janitor* package (v. 2.2.1) to standardise variable names and character strings and to identify duplicate.
+We used the *lubridate* package (v. 1.9.5) to standardise date.
 Norwegian vocabulary was replaced by English when applicable (e.g. soil-chemistry).
 Latin names of plant species and beetle families were recoded when mispelled.
 When necessary, we added plotID, subplotID, and recordID variables.
@@ -130,6 +130,7 @@ When applicable, we removed contextual variables already accounted for in "tradm
 We removed one site entirely from all datasets because the habitat type (bog) was an outlier and the data collection process subsenquently interrupted for this site.
 
 The dataset "tradmod_nbr_sitedescription.csv" resulted from the merging of two datasets including on-site contextual variables and management variables from farmer interview data respectively.
+We converted geographical coordinates from CRS ETRS89/UTM zone 32N (EPSG:25832) to WGS84 (EPSG:4326) using the *terra* package (v. 1.9-50).
 When necessary, we completed missing values of flock size using interview data of the same farmers from Margit Reiersen (2019). Bærekraft i Vestnorsk Landbruk - En deskriptiv studie av landbruket i Nordhordland Biosfæreområdet og bøndenes syn på bærekraft i landbruket. https://hdl.handle.net/1956/20820
 
 In "tradmod_nbr_samplingarea.csv", we removed redundant variables including:
