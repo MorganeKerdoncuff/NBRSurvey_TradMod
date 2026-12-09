@@ -3,7 +3,7 @@
 <DataverseNO README File Template --- General --- Version: 2.4 (2024-03-21)>
 
 This README file was generated on 2026-04-23 by Morgane KERDONCUFF.
-Last updated: [YYYY-MM-DD].
+Last updated: 2026-12-09
 
 
 -------------------
@@ -14,7 +14,7 @@ GENERAL INFORMATION
 // Contact Information
 <The person to be contacted for questions about the dataset>
      // Name: Morgane KERDONCUFF
-     // Institution: University of Bergen
+     // Institution: Swedish University of Agricultural Sciences
      // Email: morgane.kerdoncuff@pm.me
      // ORCID: 0000-0003-2223-1857
 
@@ -28,12 +28,12 @@ GENERAL INFORMATION
 // Description of dataset:
 <(Short) description of what the dataset is about, including reference to related project(s) and publication(s), if applicable. Should correspond to the information entered in the metadata fields Description and Related Publication.>
 
-This dataset is associated to the TradMod project (2018-2023) "From traditional resource use to modern industrial production: Holistic management in western Norway", funded by the Research Council of Norway (grant number 280299).
-It contains biological, environmental and management data collected in 2019 and 2020 in the Nordhordland UNESCO Biosphere Reserve, Western Norway.
+This dataset is associated to the TradMod project (2018-2023) "From traditional resource use to modern industrial production: Holistic management in western Norway", funded by the Research Council of Norway (grant number 280299) and hosted by the Department of Biological Sciences of the University of Bergen.
+It contains biological, environmental and management data collected in 2019 and 2020 in 44 semi-natural grasslands and heathlands distributed across the Nordhordland UNESCO Biosphere Reserve, Western Norway.
 This dataset was used for the following publications: 
 Demeaux et al. (2024). Just graze it! Biodiversity, nectar and forage resources in cultural landscapes grazed by different livestock species. Ecosystems and People. 20. 10.1080/26395916.2024.2311176;
 Kerdoncuf (2026). Marking the landscape : Ecological assessment of small-scale grazing systems in the fjord region of the Nordhordland UNESCO Biosphere Reserve (doctoral thesis). https://hdl.handle.net/11250/5332751
-One manuscript using this dataset is currently under review at Basic and Applied Ecology, and a data paper describing the method of data collection for this dataset is currently in writing.
+One manuscript using this dataset is currently under review, and a data paper describing the method of data collection for this dataset is currently in writing.
 
 --------------------------
 METHODOLOGICAL INFORMATION
@@ -46,7 +46,7 @@ METHODOLOGICAL INFORMATION
 <Include links or references to sources, publications, reports or other documentation (e.g. survey questionnaires, interview protocols, Preregistrations or Registered Reports) containing (experimental) study design or protocols, or other collection techniques used, as well as personnel involved in data collection/generation.>
 
 Ecological data was collected in 2019 and 2020, from June to August, in the Nordhordland UNESCO Biosphere Reserve (60°47'N, 5°15'E), Western Norway.
-We visited a total of 45 sites of semi-natural grasslands and heathlands distributed along a west-east gradient, from the coastline to subalpine areas.
+We visited a total of 44 sites of semi-natural grasslands and heathlands distributed along a west-east gradient, from the coastline to subalpine areas.
 The sampling design is described in details in Kerdoncuf (2026). Marking the landscape : Ecological assessment of small-scale grazing systems in the fjord region of the Nordhordland UNESCO Biosphere Reserve (doctoral thesis). https://hdl.handle.net/11250/5332751.
 
 In each site, we laid out a nested sampling design within a representative area of 400 m^2^, preferentially 20 m x 20 m but when necessary 40 m x 10 m, avoiding rocks, waterlogged ground, trees and site edges.
@@ -224,26 +224,6 @@ All files can be analysed separately, but we recommend to always refer to tradmo
 
 // Is this an updated version of a dataset published on DataverseNO? no
 
------------------------------------------
-DATA-SPECIFIC INFORMATION FOR: [FILENAME]
------------------------------------------
-<If file-level documentation is provided elsewhere (e.g., as integrated file metadata e.g. ), it is sufficient to refer to this documentation below.>
-
-<Repeat this section for each dataset, folder or file, as appropriate. Recurring items may also be explained in a common initial section.>
-
-<For TABULAR data, provide a data dictionary/code book containing the following information:>
-// Variable/Column List: 
-<List variable/column name(s), description(s), unit(s) of measurement, decimal separator (comma or point), value labels, and source(s) as appropriate for each.>
-// Missing data codes: 
-<Define codes or symbols used to indicate missing data.>
-// Specialized formats or other abbreviations used: 
-
-<For QUALITATIVE data (e.g. interviews, images), provide a data list:>
-// Data List: 
-<The data list should contain the following information, as appropriate: interview identifier (ID); age; gender; occupation, organisation; location; place of interview; date of interview; transcript file name. Information included should be detailed enough to enable sub-setting and filtering, but not detailed enough to enable identification of participants where confidentiality has been promised.>
-
-// Contextual Information:
-<Where applicable, provide biographical or other contextual information relating to the interview or interviewee, either embedded at the beginning of the transcript files, as a summary page, or added below, as appropriate.>
 
 --------------------------------------------------------------
 DATA-SPECIFIC INFORMATION FOR: tradmod_nbr_sitedescription.csv
