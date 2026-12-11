@@ -348,7 +348,7 @@ summary_bdxn <- summary(lm_bdxn)
 ```
 
 
-Only the fine-scale environment explained a significant proportion of vascular plant assemblage variance (R~adj~^2^ = `r op(rdastat_plant$adj.r.squared[28], 2)`, F~6~ = `r op(rdastat_plant$F[28], 2)`, p-value = `r op(rdastat_plant$PrF[28], 3)`) (@tbl-rdaplant).
+Only the fine-scale environment explained a significant proportion of vascular plant assemblage variance at field-level (R~adj~^2^ = `r op(rdastat_plant$adj.r.squared[28], 2)`, F~6~ = `r op(rdastat_plant$F[28], 2)`, p-value = `r op(rdastat_plant$PrF[28], 3)`) (@tbl-rdaplant).
 All three first axes of the RDA model were significant (F~RDA1~ = `r op(rdastat_plant$F[30], 2)`, p-value = `r op(rdastat_plant$PrF[30], 3)`; F~RDA2~ = `r op(rdastat_plant$F[31], 2)`, p-value = `r op(rdastat_plant$PrF[31], 3)`; F~RDA3~ = `r op(rdastat_plant$F[32], 2)`, p-value = `r op(rdastat_plant$PrF[32], 3)`).
 Both axes 1 and 2 were driven by average vegetation height (F = `r op(rdastat_plant$F[34], 2)`, p-value = `r op(rdastat_plant$PrF[34], 3)`) (@fig-figure3a).
 Axis 2 was also driven by bulk density (F = `r op(rdastat_plant$F[35], 2)`, p-value = `r op(rdastat_plant$PrF[35], 3)`) and axis 3 was mainly driven by soil penetration (F = `r op(rdastat_plant$F[38], 2)`, p-value = `r op(rdastat_plant$PrF[38], 3)`) (@fig-figure3b).
@@ -528,7 +528,7 @@ The authors declare no competing interests.
 
 ## DATA AVAILABILITY
 
-The dataset used in this manuscript is planned to be submitted to DataverseNO (https://dataverse.no/).
+The dataset used for this manuscript is available in DataverseNO: https://doi.org/10.18710/ME6HWN
 
 ## CODE AVAILABILITY
 
@@ -736,7 +736,16 @@ plantlist |>
  # tab_options(row_group.as_column = TRUE) |>
  gt() |>
   fmt_number(
-    decimals = 1,
+    columns = c(Mean, sd, Min),
+    decimals = 3,
+  ) |>
+  fmt_number(
+    columns = Min,
+    decimals = 1
+  ) |> 
+  fmt_number(
+    columns = Max,
+    decimals = 2
   ) |>
   sub_missing(missing_text = "-") |>
   opt_stylize(style = 3, color = 'gray') |>
@@ -799,7 +808,10 @@ beetlelist |>
 ```{r fig-figureS2}
 #| message: false
 #| warning: false
-#| fig-cap: "Rank-abundance curve of average plant species percent cover across all study sites of the Nordhordland UNESCO Biosphere Reserve."
+#| fig-cap: "Rank-abundance curve of average plant species percent cover across all study sites of the Nordhordland UNESCO Biosphere Reserve. Species names are not shown on the x axis for better clarity."
+
+# Reorder variables
+library(forcats)
 
 # Rank-abundance curves for plant species
 raplant <- vege_site |>
@@ -809,14 +821,30 @@ raplant <- vege_site |>
   dplyr::arrange(desc(PlantSp_cover)) |>
   filter(PlantSp_cover > 0)
 
-barplot(sort(raplant$PlantSp_cover))
+raplant <- raplant |>
+  mutate(Species = fct_reorder(Species, PlantSp_cover)) |> 
+  ggplot(
+    aes(x = Species, y = PlantSp_cover)
+  ) +
+  geom_bar(
+    stat = "identity"
+  ) +
+  xlab("Inverted species rank") +
+  ylab("Average percent cover across study sites") +
+  theme(
+    axis.text.x = element_blank(),
+    panel.background = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.y = element_blank()
+  )
+raplant
 
 ```
 
 ```{r fig-figureS3}
 #| message: false
 #| warning: false
-#| fig-cap: "Rank-abundance curve of total catches of dung-associated beetle families across all study sites of the Nordhordland UNESCO Biosphere Reserve."
+#| fig-cap: "Rank-abundance curve of total catches of dung-associated beetle families across all study sites of the Nordhordland UNESCO Biosphere Reserve. Family names are not shown on the x axis for better clarity."
 
 # Rank-abundance curves for beetle families
 rabeetle <- beetle_infield |>
@@ -826,7 +854,23 @@ rabeetle <- beetle_infield |>
   dplyr::arrange(desc(BeetleFam_abundance)) |>
   filter(BeetleFam_abundance > 0)
 
-barplot(sort(rabeetle$BeetleFam_abundance))
+rabeetle <- rabeetle |>
+  mutate(BeetleFamilies = fct_reorder(BeetleFamilies, BeetleFam_abundance)) |> 
+  ggplot(
+    aes(x = BeetleFamilies, y = BeetleFam_abundance)
+  ) +
+  geom_bar(
+    stat = "identity"
+  ) +
+  xlab("Inverted family rank") +
+  ylab("Total trap catches across study sites") +
+  theme(
+    axis.text.x = element_blank(),
+    panel.background = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.y = element_blank()
+  )
+rabeetle
 
 ```
 
@@ -916,7 +960,7 @@ rdaregiolandscape |>
 \newpage
 
 ```{r tbl-rdaplant}
-#| tbl-cap: "Summary of the RDA permutation tests for investigating the influence of the regional environment, the landscape matrix, field management and the fine-scale environment on percent cover data of vascular plant assemblages of semi-natural grasslands in the Nordhordland UNESCO Biosphere Reserve."
+#| tbl-cap: "Summary of the RDA permutation tests for investigating the influence of the regional environment, the landscape matrix, field management and the fine-scale environment on percent cover data of vascular plant assemblages of semi-natural grasslands in the Nordhordland UNESCO Biosphere Reserve at field-level."
 #| message: false
 #| warning: false
 
@@ -957,7 +1001,7 @@ rdaplant |>
 
 
 ```{r tbl-rdabeetle}
-#| tbl-cap: "Summary of the RDA permutation tests for investigating the influence of the regional environment, the landscape matrix, field management and the fine-scale environment on activity-abundance data of dung-associated beetle assemblages of semi-natural grasslands in the Nordhordland UNESCO Biosphere Reserve."
+#| tbl-cap: "Summary of the RDA permutation tests for investigating the influence of the regional environment, the landscape matrix, field management and the fine-scale environment on activity-abundance data of dung-associated beetle assemblages of semi-natural grasslands in the Nordhordland UNESCO Biosphere Reserve at field-level."
 #| message: false
 #| warning: false
 
@@ -999,7 +1043,7 @@ rdabeetle |>
 \newpage
 
 ```{r tbl-rdaplantpa}
-#| tbl-cap: "Summary of the RDA permutation tests for investigating the influence of the regional environment, the landscape matrix, field management and the fine-scale environment on presence-absence data of vascular plant assemblages of semi-natural grasslands in the Nordhordland UNESCO Biosphere Reserve."
+#| tbl-cap: "Summary of the RDA permutation tests for investigating the influence of the regional environment, the landscape matrix, field management and the fine-scale environment on presence-absence data of vascular plant assemblages of semi-natural grasslands in the Nordhordland UNESCO Biosphere Reserve at field-level."
 #| message: false
 #| warning: false
 
@@ -1040,7 +1084,7 @@ rdaplantpa |>
 
 
 ```{r tbl-rdabeetlepa}
-#| tbl-cap: "Summary of the RDA permutation tests for investigating the influence of the regional environment, the landscape matrix, field management and the fine-scale environment on presence-absence data of dung-associated beetle assemblages of semi-natural grasslands in the Nordhordland UNESCO Biosphere Reserve."
+#| tbl-cap: "Summary of the RDA permutation tests for investigating the influence of the regional environment, the landscape matrix, field management and the fine-scale environment on presence-absence data of dung-associated beetle assemblages of semi-natural grasslands in the Nordhordland UNESCO Biosphere Reserve at field-level."
 #| message: false
 #| warning: false
 
